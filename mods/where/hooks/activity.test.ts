@@ -206,7 +206,7 @@ test('turns flag the main loop; a turn end drops idle subagent lanes', () => {
   activity = callEnded(activity, { ...read('1', '/r/a.ts', 'agent-a'), result: 'ok' })
   expect(activity.isTurnActive).toBe(true)
 
-  activity = turnEnded(activity)
+  activity = turnEnded(activity, T0)
 
   expect(activity.isTurnActive).toBe(false)
   expect(activity.lanes.map(one => one.label)).toEqual(['main', 'β'])

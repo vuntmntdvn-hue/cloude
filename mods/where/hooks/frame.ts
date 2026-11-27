@@ -5,6 +5,8 @@ import { freshTokens } from './activity'
 import { contextBar, contextLegend } from './context'
 import type { BarRun } from './context'
 import { money, percent, tokenCount } from './copy'
+import { speedAt } from './pace'
+import type { Speed } from './pace'
 import { laneStyle, OP_COLOR, TONE_COLOR } from './palette'
 import type { PanelChanges, PanelData, PanelFiles, PanelRow } from './panel-data'
 import { GROUP_NAME, GROUP_ORDER, GROUP_TONE, linesLabel } from './view'
@@ -177,7 +179,7 @@ function opsBox(
       : dim(`${IDLE_MARK} IDLE`)
   const { reads, edits, calls } = activity.counters
 
-  // Folded, the lanes and the log give way; the context and token rows stay.
+  // Folded, the lanes and the log give way; the context, token and speed rows stay.
   const work = isFolded
     ? []
     : [
@@ -194,6 +196,7 @@ function opsBox(
     ...work,
     ...(context === null ? [] : contextRows(context, width)),
     ...tokenRow(activity, width),
+    ...speedRow(speedAt(activity, now), width),
     rule(
       width,
       '└',
@@ -299,6 +302,27 @@ function tokenRow(activity: Activity, width: number): FrameLine[] {
   if (meter?.usd != null) segments.push(dim('  '), { text: money(meter.usd), color: 'success' })
 
   return segments.length === 0 ? [] : [row(width, segments)]
+}
+
+/** `SPD 12 apm +84 −20/min      avg 7 · peak 31`; nothing until a call has finished. */
+function speedRow(speed: Speed, width: number): FrameLine[] {
+  if (speed.peakApm === 0) return []
+
+  const lines = lineCounts(speed.lines)
+  const average = speed.average === null ? '' : `avg ${speed.average.apm} · `
+
+  return [
+    row(
+      width,
+      [
+        dim('SPD '),
+        { text: String(speed.apm), color: 'suggestion' },
+        dim(' apm'),
+        ...(lines.length === 0 ? [] : [plain(' '), ...lines, dim('/min')]),
+      ],
+      [dim(`${average}peak ${speed.peakApm}`)],
+    ),
+  ]
 }
 
 /** The last few finished calls, newest at the bottom, padded so the box keeps its height. */

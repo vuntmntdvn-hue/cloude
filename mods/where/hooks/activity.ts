@@ -1,5 +1,6 @@
-import type { Activity, Counters, Lane, OpKind, Outcome, SessionMeter, TokenCounts } from '../types'
+import type { Activity, Counters, Lane, OpKind, Outcome, PaceSample, SessionMeter, TokenCounts } from '../types'
 import { countLines } from './line-counts'
+import { NO_PACE, paceExpired, paceSampled, paceTurnEnded, paceTurnStarted } from './pace'
 
 const MAIN_LABEL = 'main'
 // Subagents are labeled in the order they first act; past the list, by number.
@@ -44,6 +45,7 @@ export function newActivity(now: number): Activity {
     tokens: NO_TOKENS,
     tokensByLabel: {},
     meter: null,
+    pace: NO_PACE,
   }
 }
 
@@ -73,7 +75,14 @@ export function freshTokens(tokens: TokenCounts): number {
 
 /** After a reload: the counts and log stay, nothing is running. */
 export function resetRunning(activity: Activity, now: number): Activity {
-  return { ...activity, isTurnActive: false, lanes: [mainLane(now)] }
+  return { ...activity, isTurnActive: false, lanes: [mainLane(now)], pace: paceTurnEnded(activity.pace, now) }
+}
+
+/** Drops calls older than a minute from the speed; the same activity when none is. */
+export function speedExpired(activity: Activity, now: number): Activity {
+  const pace = paceExpired(activity.pace, now)
+
+  return pace === activity.pace ? activity : { ...activity, pace }
 }
 
 /** What a tool call is doing, in the console's words. */
@@ -133,20 +142,27 @@ export function callEnded(activity: Activity, end: CallEnd): Activity {
     lanes: prune(withLane(activity.lanes, finished), end.now),
     log: [...activity.log, { at: end.now, label: lane.label, op, target, outcome }].slice(-LOG_LIMIT),
     counters: counted(activity.counters, op, outcome),
+    pace: paceSampled(activity.pace, paceSample(end.now, outcome)),
   }
 }
 
 /** Only the main loop's turns: a subagent's run is a turn of its own. */
 export function turnStarted(activity: Activity, now: number): Activity {
-  return { ...activity, isTurnActive: true, lanes: prune(activity.lanes, now) }
+  return {
+    ...activity,
+    isTurnActive: true,
+    lanes: prune(activity.lanes, now),
+    pace: paceTurnStarted(activity.pace, now),
+  }
 }
 
 /** The main loop's turn ended; subagent lanes with nothing running leave. */
-export function turnEnded(activity: Activity): Activity {
+export function turnEnded(activity: Activity, now: number): Activity {
   return {
     ...activity,
     isTurnActive: false,
     lanes: activity.lanes.filter(lane => lane.agentId === null || lane.running.length > 0),
+    pace: paceTurnEnded(activity.pace, now),
   }
 }
 
@@ -225,6 +241,13 @@ function outcomeOf(end: CallEnd): Outcome {
     default:
       return { kind: 'ok' }
   }
+}
+
+/** A finished call for the speed: every one counts, its lines where it changed some. */
+function paceSample(at: number, outcome: Outcome): PaceSample {
+  return outcome.kind === 'lines'
+    ? { at, added: outcome.added, deleted: outcome.deleted }
+    : { at, added: 0, deleted: 0 }
 }
 
 function counted(counters: Counters, op: OpKind, outcome: Outcome): Counters {

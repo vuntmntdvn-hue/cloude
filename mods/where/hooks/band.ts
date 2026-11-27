@@ -3,6 +3,7 @@ import type { Color } from 'claude-code'
 import type { Activity, ContextReading, Where } from '../types'
 import { money, percent, tokenCount } from './copy'
 import type { FrameLine, Segment } from './frame'
+import { speedAt } from './pace'
 import { linesLabel, splitPath, tildify } from './view'
 
 /** What the band shows, worked out from the panel's own data. */
@@ -13,6 +14,8 @@ export type BandData = {
   branch: { label: string; ahead: number; behind: number; hasUpstream: boolean } | null
   /** Null outside a git repository. */
   changes: { files: number; staged: number; added: number; deleted: number } | null
+  /** The last minute's calls and the lines they changed; null while it had none. */
+  speed: { apm: number; added: number; deleted: number } | null
   /** Null until the first reading. */
   context: { percent: number | null; tokens: number | null; window: number } | null
   /** Null until a response reports any. */
@@ -21,11 +24,12 @@ export type BandData = {
 
 // The band's parts, by how long they stay as the width shrinks: the lowest
 // go first. The folder and branch are never dropped, only cut.
-const KEEP = 5
-const MAIN = 4
-const LINES = 3
-const DETAIL = 2
-const BAR = 1
+const KEEP = 6
+const MAIN = 5
+const LINES = 4
+const DETAIL = 3
+const BAR = 2
+const SPEED = 1
 const TOKENS = 0
 
 const BAR_CELLS = 10
@@ -42,12 +46,14 @@ export function bandData(
   activity: Activity | null,
   context: ContextReading | null,
   home: string | undefined,
+  now: number,
 ): BandData {
   const files = where?.git?.files ?? []
   const branch = where?.git?.branch
   const used = activity?.tokens
   const hasTokens = used !== undefined && used.input + used.output + used.cacheRead + used.cacheWrite > 0
   const usd = activity?.meter?.usd ?? null
+  const speed = activity === null ? null : speedAt(activity, now)
 
   return {
     folder: where === null ? '…' : splitPath(tildify(where.cwd, home)).name,
@@ -70,6 +76,10 @@ export function bandData(
             added: files.reduce((sum, file) => sum + (typeof file.lines === 'object' ? file.lines.added : 0), 0),
             deleted: files.reduce((sum, file) => sum + (typeof file.lines === 'object' ? file.lines.deleted : 0), 0),
           },
+    speed:
+      speed === null || speed.apm === 0
+        ? null
+        : { apm: speed.apm, added: speed.lines.added, deleted: speed.lines.deleted },
     context:
       context === null ? null : { percent: context.percent, tokens: context.tokens, window: context.window },
     tokens:
@@ -85,14 +95,14 @@ export function bandData(
 
 /**
  * The band as one line no wider than `width`: folder and branch, the changes,
- * the context, the tokens. As the width shrinks the tokens go first, then the
- * context bar, then the staged count and context amount, then the line counts;
- * what is still too wide is cut with `…`.
+ * the speed, the context, the tokens. As the width shrinks the tokens go
+ * first, then the speed, then the context bar, then the staged count and
+ * context amount, then the line counts; what is still too wide is cut with `…`.
  */
 export function buildBand(data: BandData, width: number): FrameLine {
   let groups = bandGroups(data)
 
-  for (const priority of [TOKENS, BAR, DETAIL, LINES]) {
+  for (const priority of [TOKENS, SPEED, BAR, DETAIL, LINES]) {
     if (length(render(groups)) <= width) break
     groups = groups.map(group => group.filter(part => part.priority > priority)).filter(group => group.length > 0)
   }
@@ -101,7 +111,7 @@ export function buildBand(data: BandData, width: number): FrameLine {
 }
 
 function bandGroups(data: BandData): Group[] {
-  return [placeGroup(data), changesGroup(data), contextGroup(data), tokensGroup(data)].filter(
+  return [placeGroup(data), changesGroup(data), speedGroup(data), contextGroup(data), tokensGroup(data)].filter(
     (group): group is Group => group !== null && group.length > 0,
   )
 }
@@ -151,6 +161,30 @@ function changesGroup(data: BandData): Group | null {
     { priority: DETAIL, segments: staged === 0 ? [] : [dim(` (${staged} staged)`)] },
     { priority: LINES, segments: lines },
   ].filter(part => part.segments.length > 0)
+}
+
+/** `↯ 12 apm +84 −20/min`; without lines changed, `↯ 12 apm`. */
+function speedGroup(data: BandData): Group | null {
+  if (data.speed === null) return null
+
+  const { apm, added, deleted } = data.speed
+  const label = linesLabel({ added, deleted })
+  const lines: Segment[] = [
+    ...(label.added === null ? [] : [plain(' '), { text: label.added, color: 'success' as Color }]),
+    ...(label.deleted === null ? [] : [plain(' '), { text: label.deleted, color: 'error' as Color }]),
+  ]
+
+  return [
+    {
+      priority: SPEED,
+      segments: [
+        { text: '↯ ', color: 'warning' },
+        plain(`${apm} apm`),
+        ...lines,
+        ...(lines.length === 0 ? [] : [dim('/min')]),
+      ],
+    },
+  ]
 }
 
 /** `ctx ███████░░░ 77% 772k/1M`. */

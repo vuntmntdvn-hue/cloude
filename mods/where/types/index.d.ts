@@ -124,6 +124,21 @@ export type ContextReading = {
   compactAt: number | null
 }
 
+/** One finished call, kept for a minute for the speed. */
+export type PaceSample = { at: number; added: number; deleted: number }
+
+/** What the speed is worked out from. */
+export type Pace = {
+  /** The calls that finished in the last minute, oldest first. */
+  recent: PaceSample[]
+  /** Time the main loop spent in finished turns. */
+  activeMs: number
+  /** When the main loop's running turn started; null between turns. */
+  turnStartedAt: number | null
+  /** The most calls that finished within one minute this session. */
+  peakApm: number
+}
+
 /** What the agents have done this session, as the console shows it. */
 export type Activity = {
   startedAt: number
@@ -141,6 +156,7 @@ export type Activity = {
   /** Each agent's own, by label (`main`, `α` …), kept after its lane leaves. */
   tokensByLabel: Record<string, TokenCounts>
   meter: SessionMeter | null
+  pace: Pace
 }
 
 /**

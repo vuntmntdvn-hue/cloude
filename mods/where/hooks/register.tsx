@@ -11,6 +11,7 @@ import {
   newActivity,
   resetRunning,
   responseUsed,
+  speedExpired,
   turnEnded,
   turnStarted,
 } from './activity'
@@ -44,7 +45,7 @@ const MINI_KEY = 'mini'
 // Change a tag when its value's fields change: it declines what an earlier
 // version stored, which outlives a reload.
 const where = atom({ plugin: 'where', key: 'where' } as const, null, { shape: 'where-3' })
-const activity = atom({ plugin: 'where', key: 'activity' } as const, null, { shape: 'activity-2' })
+const activity = atom({ plugin: 'where', key: 'activity' } as const, null, { shape: 'activity-3' })
 const context = atom({ plugin: 'where', key: 'context' } as const, null, { shape: 'context-1' })
 const look = atom({ plugin: 'where', key: 'look' } as const, 'auto')
 const folds = atom({ plugin: 'where', key: 'folds' } as const, OPEN_FOLDS)
@@ -102,6 +103,21 @@ function enqueue($: EngineInterface, write: () => Promise<unknown>): void {
 /** Queues an activity change. */
 function record($: EngineInterface, change: (current: Activity) => Activity): void {
   enqueue($, () => update($, activity, current => change(current ?? newActivity(Date.now()))))
+}
+
+/**
+ * Drops calls older than a minute from the speed, so it falls back to 0 once
+ * Claude stops. It writes only when one drops, so an idle session redraws nothing.
+ */
+function expireSpeed($: EngineInterface): void {
+  enqueue($, async () => {
+    const now = Date.now()
+    const current = await read($, activity)
+
+    if (current !== null && speedExpired(current, now) !== current) {
+      await update($, activity, latest => (latest === null ? null : speedExpired(latest, now)))
+    }
+  })
 }
 
 /** Queues a context reading, merged with the last one. */
@@ -244,7 +260,10 @@ export const register: Register = on => {
     })
     // The panel no longer opens by itself: the band above the chat box is
     // always there, and `/where` opens the panel.
-    $.clock.every(REFRESH_MS, () => void refresh($))
+    $.clock.every(REFRESH_MS, () => {
+      void refresh($)
+      expireSpeed($)
+    })
     void refresh($)
     void readBreakdown($)
 
@@ -271,7 +290,7 @@ export const register: Register = on => {
     if (e.props.hasSurvey || !(await read($, isMiniShown))) return next(e)
 
     const [now, ops, filled] = await Promise.all([read($, where), read($, activity), read($, context)])
-    const line = buildBand(bandData(now, ops, filled, home), e.props.bodyColumns)
+    const line = buildBand(bandData(now, ops, filled, home, Date.now()), e.props.bodyColumns)
 
     return drawLines($.ui.resolve(e), [line])
   })
@@ -284,7 +303,7 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) {
-      record($, turnEnded)
+      record($, current => turnEnded(current, Date.now()))
       void readBreakdown($)
     }
 

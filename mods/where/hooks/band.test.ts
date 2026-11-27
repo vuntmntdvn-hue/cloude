@@ -3,13 +3,14 @@ import { expect, test } from 'claude-code/testing'
 import type { Activity, ChangedFile, ContextReading, Where } from '../types'
 import { bandData, buildBand } from './band'
 import type { BandData } from './band'
-import { meterRead, newActivity, responseUsed } from './activity'
+import { callEnded, callStarted, meterRead, newActivity, responseUsed } from './activity'
 
 const FULL: BandData = {
   folder: 'cloude',
   isWorktree: false,
   branch: { label: 'main', ahead: 0, behind: 0, hasUpstream: true },
   changes: { files: 13, staged: 2, added: 692, deleted: 297 },
+  speed: null,
   context: { percent: 77, tokens: 772_000, window: 1_000_000 },
   tokens: { input: 199_000, output: 161_000, usd: 46.45 },
 }
@@ -69,6 +70,23 @@ test('before any reading the context and tokens are left out', () => {
   expect(text({ ...FULL, context: null, tokens: null })).toBe('cloude ⎇ main ✓ │ 13 files (2 staged) +692 −297')
 })
 
+test('the speed sits after the changes, and goes right after the tokens as the width shrinks', () => {
+  const fast: BandData = { ...FULL, speed: { apm: 12, added: 84, deleted: 20 } }
+  const withoutTokens = 'cloude ⎇ main ✓ │ 13 files (2 staged) +692 −297 │ ↯ 12 apm +84 −20/min │ ctx ████████░░ 77% 772k/1M'
+
+  expect(text(fast)).toBe(`${withoutTokens} │ 199k in · 161k out · $46.45`)
+  expect(text(fast, withoutTokens.length)).toBe(withoutTokens)
+  expect(text(fast, withoutTokens.length - 1)).toBe(
+    'cloude ⎇ main ✓ │ 13 files (2 staged) +692 −297 │ ctx ████████░░ 77% 772k/1M',
+  )
+})
+
+test('a minute with no lines changed shows the calls alone', () => {
+  expect(text({ ...FULL, speed: { apm: 3, added: 0, deleted: 0 }, context: null, tokens: null })).toBe(
+    'cloude ⎇ main ✓ │ 13 files (2 staged) +692 −297 │ ↯ 3 apm',
+  )
+})
+
 test('the context bar turns amber past half and red past four fifths', () => {
   const colorAt = (percent: number) =>
     buildBand({ ...FULL, context: { percent, tokens: 1, window: 2 } }, 200).find(segment => segment.text.startsWith('█'))
@@ -97,7 +115,7 @@ test('the data counts each changed file once, its staged entries, and all its li
     { group: 'changed', code: 'M', path: 'logo.png', lines: 'binary' },
   ]
 
-  expect(bandData(where(files), null, null, '/Users/me').changes).toEqual({
+  expect(bandData(where(files), null, null, '/Users/me', 0).changes).toEqual({
     files: 3,
     staged: 1,
     added: 10,
@@ -122,11 +140,12 @@ test('the data names the folder, the branch, the context and the tokens', () => 
     compactAt: null,
   }
 
-  expect(bandData({ ...where([]), worktreeOf: '/Users/me/Dev/main' }, activity, context, '/Users/me')).toEqual({
+  expect(bandData({ ...where([]), worktreeOf: '/Users/me/Dev/main' }, activity, context, '/Users/me', 0)).toEqual({
     folder: 'cloude',
     isWorktree: true,
     branch: { label: 'main', ahead: 1, behind: 0, hasUpstream: true },
     changes: { files: 0, staged: 0, added: 0, deleted: 0 },
+    speed: null,
     context: { percent: 46, tokens: 92_000, window: 200_000 },
     tokens: { input: 400, output: 20, usd: 1.2 },
   })
@@ -135,13 +154,29 @@ test('the data names the folder, the branch, the context and the tokens', () => 
 test('outside a repository, or before anything is read, the data says so', () => {
   const outside: Where = { cwd: ROOT, root: null, worktreeOf: null, git: null, error: null }
 
-  expect(bandData(outside, null, null, undefined)).toEqual({
+  expect(bandData(outside, null, null, undefined, 0)).toEqual({
     folder: 'cloude',
     isWorktree: false,
     branch: null,
     changes: null,
+    speed: null,
     context: null,
     tokens: null,
   })
-  expect(bandData(null, null, null, undefined).folder).toBe('…')
+  expect(bandData(null, null, null, undefined, 0).folder).toBe('…')
+})
+
+test("the data's speed is the last minute's calls and lines, and none once a minute has passed", () => {
+  const T0 = 1_000_000
+  const edit = {
+    callId: 'e',
+    agentId: null,
+    tool: 'Edit',
+    input: { file_path: '/r/a.ts', old_string: 'a\n', new_string: 'a\nb\n' },
+    now: T0,
+  }
+  const activity = callEnded(callStarted(newActivity(T0), edit), { ...edit, result: 'ok' })
+
+  expect(bandData(null, activity, null, undefined, T0 + 1_000).speed).toEqual({ apm: 1, added: 2, deleted: 1 })
+  expect(bandData(null, activity, null, undefined, T0 + 60_000).speed).toBeNull()
 })

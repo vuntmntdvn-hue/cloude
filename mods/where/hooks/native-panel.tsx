@@ -18,6 +18,8 @@ import {
   SPINNER_ICON,
   stateBar,
 } from './icons'
+import { speedAt } from './pace'
+import type { Speed } from './pace'
 import { categoryColor, laneStyle, TONE_COLOR, TONE_FILL, TONE_TINT } from './palette'
 import type { PanelData, PanelRow } from './panel-data'
 import { GROUP_ORDER, GROUP_TONE, linesLabel } from './view'
@@ -343,7 +345,10 @@ function compactButton(ui: Ui, controls: PanelControls) {
   )
 }
 
-/** The agents, a rule, the latest actions, a rule, one quiet line of totals; folded, the title row alone. */
+/**
+ * The agents, a rule, the latest actions, a rule, the speed once a call has
+ * finished, one quiet line of totals; folded, the title row alone.
+ */
 function activityCard(ui: Ui, data: Activity, now: number, isFolded: boolean, controls: PanelControls) {
   const { Box, Text } = ui
   const isWorking = data.lanes.some(lane => lane.running.length > 0)
@@ -358,14 +363,43 @@ function activityCard(ui: Ui, data: Activity, now: number, isFolded: boolean, co
   if (isFolded) return card(ui, 'Activity', extras, [])
 
   const recent = data.log.slice(-RECENT_ROWS).reverse()
+  const speed = speedAt(data, now)
 
   return card(ui, 'Activity', extras, [
     ...data.lanes.map((lane, index) => laneRow(ui, lane, index, data.isTurnActive, data.tokensByLabel[lane.label])),
     recent.length > 0 && rule(ui),
     recent.length > 0 && <Box flexDirection="column">{recent.map(entry => recentRow(ui, entry, now))}</Box>,
     rule(ui),
+    speed.peakApm > 0 && speedRow(ui, speed),
     totalsLine(ui, data),
   ])
+}
+
+/** `12 apm +84 −20 a min` on the left, `avg 7 apm · 52 lines/min · peak 31` on the right. */
+function speedRow(ui: Ui, speed: Speed) {
+  const { Box, Text } = ui
+  const hasLines = speed.lines.added + speed.lines.deleted > 0
+  const average = speed.average === null ? [] : [`avg ${speed.average.apm} apm`, `${speed.average.lines} lines/min`]
+
+  return (
+    <Box flexDirection="row" alignItems="center" flexWrap="wrap" columnGap="md">
+      <Box flexDirection="row" alignItems="center" gap="xs">
+        <Text weight="semibold" tabular>
+          {`${speed.apm} apm`}
+        </Text>
+        {hasLines && lineCounts(ui, speed.lines)}
+        {hasLines && (
+          <Text size="caption" dimColor>
+            a min
+          </Text>
+        )}
+      </Box>
+      <Box flexGrow={1} />
+      <Text size="caption" dimColor tabular>
+        {[...average, `peak ${speed.peakApm}`].join(' · ')}
+      </Text>
+    </Box>
+  )
 }
 
 /** A hairline across the card. */

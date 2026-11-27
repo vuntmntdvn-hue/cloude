@@ -249,7 +249,7 @@ out of git.
 
 ### where
 
-One panel, opened at session start, for where the session is, what it has
+One panel, opened with `/where`, for where the session is, what it has
 changed, how full its context is, and what Claude is doing. Three sections:
 
 - **Where:** the folder's name over its parent path, or `worktree of …` when
@@ -269,8 +269,17 @@ changed, how full its context is, and what Claude is doing. Three sections:
   in the order they act, saying what it is doing (`Editing view.ts · 2
   running`, `Thinking…`, `Idle`) and its own tokens; a file an agent is on
   right now is marked in the Where section. Below that, the last finished
-  calls, then the session's reads, edits, tool calls and lines, and its
+  calls; the speed: the calls that finished in the last minute (APM) and the
+  lines they added and removed, with the session's average over the time
+  Claude spent in turns (not the time it waited on you) and its busiest
+  minute; then the session's reads, edits, tool calls and lines, and its
   tokens in, out and cached, with the cost where the plan reports one.
+
+Above the chat box, the `where-mini` band shows the same in one line: the
+folder and branch, the changes, the speed while the last minute had calls
+(`↯ 12 apm +84 −20/min`), the context and the tokens. As the window narrows
+the tokens go first, then the speed, then the context's detail. `/where-mini`
+hides or shows it, kept across sessions.
 
 It has two looks, one per surface: the terminal gets the Mainframe, an ASCII
 console that a surface module animates on the app's own clock; the desktop
@@ -295,6 +304,10 @@ Where the numbers come from:
   and every 5 s; new files are counted by reading them, skipped over 1 MB and
   re-read only when their size or modified time changes.
 - Activity: each tool call's start and end, and the main loop's turns.
+- Speed: each tool call's end, kept for a minute; the average over the main
+  loop's turns. Lines are counted as the activity counts them (an Edit's new
+  text against its old one, a Write's whole content), so changes a shell
+  command makes are not seen, and subagents' calls add to the APM.
 - Tokens: each model response's usage, as it ends.
 - Context: the session's usage after each response; the breakdown by
   category at session start and each main turn's end, a local estimate that
@@ -321,6 +334,9 @@ Check it:
   Subagents get lanes of their own.
 - After a response, the Context section shows its numbers and bar; Compact
   turns into Confirm compact for 5 seconds.
+- Ask Claude for a few edits: the band shows `↯ N apm` and the lines while it
+  works and drops them about a minute after it stops; the panel's speed row
+  keeps the average and the peak.
 - `/where look mainframe` switches the look, and a new session keeps it.
 - `claude plugin test mods/where` runs its unit tests.
 
