@@ -16,9 +16,11 @@ cd ~/claude-portable
 
 | File | Goes to | What it is |
 |---|---|---|
-| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (propose → "do it" → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
+| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → ask → propose → discuss → "do it" → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
 | `global/rules/flutter-app.md` | `~/.claude/rules/flutter-app.md` (link) · Windows: copy | Flutter app and backend habits (phone builds, `dart analyze`, localization, layering, UI and Figma, API contracts). Loads in any project once a Dart, pubspec, ARB or OpenAPI file is read. |
 | `skills/low-priority-build/` | `~/.claude/skills/low-priority-build/` | A skill that runs long builds at low priority with capped Gradle workers, so the machine stays usable. `CLAUDE.md` refers to it. |
+| `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
+| `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. `CLAUDE.md` refers to it. |
 | `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus one preference (below). |
 | `bin/kill-builds.sh` | `~/.local/bin/kill-builds` (link) · Windows: `~/bin/kill-builds` (copy) | Stops every Java, Gradle, Kotlin-daemon and Dart process of the user, to free the machine or clear a stuck build (below). |
 | — | pub's global bin | **build_ntd**, the user's own Flutter build CLI. Not in this repo; installed from its own (step 6). |
@@ -34,9 +36,9 @@ Both are `PreToolUse` hooks: they see a tool call before it runs.
 - **On the `Agent` tool:** before any subagent starts, it turns the call into
   a permission prompt that reads *"Subagent Explore on model: haiku |
   <description>"*, or *"model: NOT SET (agent default / inherited)"*. The
-  user approves or denies it. It backs up the `CLAUDE.md` rule "ask which
-  model before every subagent". Nothing is blocked outright (`"ask"`, not
-  `"deny"`).
+  user approves or denies it. It backs up the `CLAUDE.md` rule to pick each
+  subagent's model and name it: the user sees the pick before the subagent
+  runs. Nothing is blocked outright (`"ask"`, not `"deny"`).
 - **On the `PowerShell` tool (Windows):** it refuses `git push` and a
   `git commit` with `-m` / `--message`, telling Claude to run them with the
   Bash tool (Git Bash) instead — Windows PowerShell 5.1 splits a message at
@@ -89,7 +91,7 @@ mkdir -p ~/.claude/skills ~/.claude/rules
 # ask whether to replace it or merge them. Never overwrite it silently.
 [ -e ~/.claude/CLAUDE.md ] || ln -s "$PWD/global/CLAUDE.md" ~/.claude/CLAUDE.md
 ln -sf "$PWD/global/rules/flutter-app.md" ~/.claude/rules/flutter-app.md
-cp -r skills/low-priority-build ~/.claude/skills/
+cp -r skills/commit skills/low-priority-build skills/side-sessions ~/.claude/skills/
 chmod +x ~/.claude/skills/low-priority-build/lowprio-build.sh
 ```
 
@@ -164,9 +166,15 @@ and one `"matcher": "PowerShell"` entry.
   language server and MCP server `spare`, and ends with
   `dry run: killed nothing` (or `nothing to kill`).
 - **CLAUDE.md.** In a new session, ask Claude to change some code. It should
-  answer with a proposal in the per-problem blocks `CLAUDE.md` lists and wait
-  for "do it" before editing. `ls -l ~/.claude/CLAUDE.md` shows the link
+  read the code first, ask only what would change its plan, answer with a
+  proposal in the per-problem blocks `CLAUDE.md` lists, and wait for "do it"
+  before editing. `ls -l ~/.claude/CLAUDE.md` shows the link
   into this folder (Windows: a plain file).
+- **Commit.** In a new session with something changed, say "commit". It
+  should load the `commit` skill and commit only that session's paths.
+- **Side sessions.** In a new session, ask Claude to start a session for
+  some piece of work. It should load the `side-sessions` skill and name the
+  branch the new session starts from.
 - **Flutter rules.** In a Flutter project, have Claude read a `.dart` file,
   then ask what it does with colours from Figma. It should quote the rule
   from `flutter-app.md`.
