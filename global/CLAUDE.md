@@ -85,6 +85,8 @@ read:
   build in one line. Builds go through the `low-priority-build` skill; one
   started by mistake has its whole process tree killed (Gradle keeps
   running otherwise).
+- **Fewer, fuller steps:** send independent lookups together, and run
+  analyze and tests once per set of edits, not after each one.
 - **No unprompted reviews:** reviewer agents only when I ask.
 - **Tests:** they run alongside development, so they check behaviour,
   not looks: the UI changes constantly while what a feature does stays.
