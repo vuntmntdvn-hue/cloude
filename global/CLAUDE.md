@@ -86,17 +86,29 @@ read:
   started by mistake has its whole process tree killed (Gradle keeps
   running otherwise).
 - **No unprompted reviews:** reviewer agents only when I ask.
-- **Tests:**
-  - **Never UI tests** (widget, golden, integration, E2E): not written, not
-    proposed.
-  - **Data layer and domain services** (DTO mapping, repositories, services
-    with logic, DAOs on an in-memory DB): unit tests come with the change,
-    unasked.
-  - **Feature code** (cubits, page logic, shared feature helpers): when a
-    change adds logic a unit test can cover, name the tests and ask; never
-    skip them silently or add them without a yes. The logic decides, not
-    the folder.
+- **Tests:** they run alongside development, so they check behaviour,
+  not looks: the UI changes constantly while what a feature does stays.
+  - **Never a test that renders a widget or needs a device** (widget,
+    golden, Flutter `integration_test`, E2E): not written, not proposed.
+  - **Everything else comes with the change, unasked**: unit tests for
+    logic (DTO mapping, services, cubits, page logic, helpers, scripts);
+    non-UI integration tests where pieces meet (a repository on an
+    in-memory DB, an API client against a local fake server, a cubit with
+    its real repository); contract tests of DTOs against recorded API
+    responses. The logic decides, not the folder: code with no logic of
+    its own (wiring, layout) needs none. The proposal lists them in its
+    Work direction, so its go-ahead covers them, written in the same turn.
+  - **Tests cover the logic the change adds or changes**; untested code
+    it only passes through is a follow-up in the proposal.
+  - **No test runner in the project:** propose adding one as its own
+    block, and write no tests until I agree; it's a new dependency.
   - In a UI fine-tune pass, fix the tests the churn breaks once, at the end.
+- **Test runs on an emulator or device only when I ask**, usually once a
+  UI fine-tune pass is done; at the end of that pass, offer one in one
+  line. The ask covers the build (through `low-priority-build`), on the
+  emulator or device I name. Drive the app through the changed flows
+  yourself, with screenshots; no test code is written. Report each flow
+  checked, what broke, and what you couldn't reach.
 
 ## Subagents
 
