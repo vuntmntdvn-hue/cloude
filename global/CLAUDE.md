@@ -155,6 +155,12 @@ read:
   but no interface for a class with one implementation and no test that
   swaps it; new types or parameters, not branches on a type flag;
   duplication extracted on the third copy, not the second.
+- **Reuse first, no hacks:** before writing something new, look in this
+  codebase, then the platform or SDK, then installed packages. When a quick
+  fix would work but the proper one spans several layers, propose the proper
+  one. Offer the quick one beside it only when the proper one means
+  restructuring code outside the change. No features or options I didn't
+  ask for.
 - **Scope is the code the change touches.** Untouched code that breaks
   these is a separate follow-up in the proposal. Where they clash with the
   code around it, match that code and say so.
