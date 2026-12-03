@@ -21,7 +21,7 @@ cd ~/claude-portable
 | `skills/low-priority-build/` | `~/.claude/skills/low-priority-build/` | A skill that runs long builds at low priority with capped Gradle workers, so the machine stays usable. `CLAUDE.md` refers to it. |
 | `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
 | `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. `CLAUDE.md` refers to it. |
-| `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus one preference (below). |
+| `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus two preferences (below). |
 | `bin/kill-builds.sh` | `~/.local/bin/kill-builds` (link) · Windows: `~/bin/kill-builds` (copy) | Stops every Java, Gradle, Kotlin-daemon and Dart process of the user, to free the machine or clear a stuck build (below). |
 | — | pub's global bin | **build_ntd**, the user's own Flutter build CLI. Not in this repo; installed from its own (step 6). |
 | `.claude-plugin/marketplace.json`, `mods/` | installed as plugins, read from this folder (step 7) | Mods: plugins that change Claude Code's own interface. **where** is one panel with the session's folder, branch and uncommitted files, its context, and what Claude and its subagents are doing. |
@@ -46,9 +46,11 @@ Both are `PreToolUse` hooks: they see a tool call before it runs.
   else goes through untouched, `git commit -F <file>` included. On Linux and
   macOS there is no `PowerShell` tool, so it never runs.
 
-The other key is a preference, `effortLevel: "high"`. Ask the user whether
-they want it on this machine. The kit sets no output style: the default one
-keeps replies plain, as `CLAUDE.md` asks.
+The other keys are preferences: `effortLevel: "high"`, and
+`autoCompactWindow: 400000`, which compacts a conversation near 400K tokens,
+so long sessions cost less. Ask the user whether they want them on this
+machine. The kit sets no output style: the default one keeps replies plain,
+as `CLAUDE.md` asks.
 
 ### kill-builds
 
@@ -136,8 +138,8 @@ jq -s '.[0] as $a | .[1] as $b
   && mv settings.new settings.json
 ```
 
-If the user doesn't want `effortLevel`, delete that key from `settings.json`
-afterwards. A merge of an older kit left `outputStyle: "Explanatory"`
+If the user doesn't want `effortLevel` or `autoCompactWindow`, delete that
+key from `settings.json` afterwards. A merge of an older kit left `outputStyle: "Explanatory"`
 behind: delete it too, unless the user wants it. If the merge was run twice, the hooks appear
 twice. Check that `.hooks.PreToolUse` holds one `"matcher": "Agent"` entry
 and one `"matcher": "PowerShell"` entry.

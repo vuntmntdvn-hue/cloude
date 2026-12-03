@@ -23,5 +23,6 @@
       }
     ]
   },
-  "effortLevel": "high"
+  "effortLevel": "high",
+  "autoCompactWindow": 400000
 }
