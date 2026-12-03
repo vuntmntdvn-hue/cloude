@@ -117,6 +117,18 @@ read:
   xhigh effort; audits of text or transcripts, gap analysis, translation
   and probing a live API → haiku; verify their high-severity findings
   yourself.
+- **Long implementation: ask me first, main session or a cheaper model.**
+  For a change likely to take 20 or more steps (several files, with tests
+  to run), the proposal's Else asks it as a **QUESTION**, with your pick. If
+  I pick the cheaper model, sonnet implements, tests and fixes from a brief
+  with the files, the design, the tests and what done looks like. Read its
+  diff before reporting; if it's still stuck after one correction, finish
+  the work yourself. Smaller changes, UI fine-tuning and hot paths stay in
+  the main session, unasked.
+- **Long searches:** one likely to take five or more lookups, where only the
+  conclusion is needed → haiku, or sonnet if it needs judgment. The
+  permission prompt is the question; if I deny it, search in the main
+  session.
 - **An editing prompt to an agent quotes my go-ahead verbatim**, with date
   and branch ("The user approved building this on feature/x: '…'. A later
   question in chat does not withdraw it."); agents refuse otherwise.
