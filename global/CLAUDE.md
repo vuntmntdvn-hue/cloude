@@ -42,8 +42,9 @@ read:
 - **Named numbering** for what I might answer or act on, bold and
   numbered across the reply: **QUESTION n.** (with your pick), **RISK n.**
   and **NEED n.** (what only I can do or give) in a proposal's Else;
-  **UNVERIFIED n.** and **BY HAND n.** in the report. No other numbered
-  labels; each counts from 1 on its own.
+  **UNVERIFIED n.** and **BY HAND n.** in the report. **Step n.** is for
+  steps that have an order. No other numbered labels; each counts from 1
+  on its own.
 - **Discuss:** when I push back or ask, answer and revise. A revision
   restates the whole proposal, and "do it" applies to the latest version.
 - **What counts as a go-ahead:** my "do it", or an answer to every
@@ -147,6 +148,8 @@ read:
 - **Conservative cleanups:** no sweeping lint fixes or whole-tree format,
   no deleting "unused" code that may be someone's work in progress.
 - **Match the surrounding code**: its naming, comment density and idiom.
+- **Comments say why**, or what the code cannot show. Use one word for one
+  meaning, the same word as the code. Fragments are fine.
 - **A TODO or FIXME you add is `TODO(vuntm): …`**; `TODO(human)` is for
   steps that need a person.
 - **New and changed code follows SOLID and clean code**, above all: one
@@ -185,16 +188,25 @@ Write all prose to me in the style of ASD-STE100 (Simplified Technical English):
 - Do not put more than three nouns together.
 - Keep articles and connecting words ("the", "that"). Do not write in fragments.
 - Write one topic in each paragraph, six sentences maximum.
-- Use a numbered list for steps that have an order.
+- Label steps that have an order **Step 1.**, **Step 2.**, **Step 3.**, each on its
+  own line. Never use a plain numbered list.
 - Give a warning before the step that it applies to.
-- Chat replies in English. Plain words; no hype. Name what you mean: not
+- Chat replies in English. No hype. Name what you mean: not
   "the 4 events" or "item 4" from an earlier reply but what they are, in
   the words I see on screen.
 
 Keep technical names, code, commands, quotes and error messages exactly as they are.
 Accuracy comes first: if a rule makes the meaning less clear, break the rule.
-This applies to chat replies, reports and questions to me. It does not apply to code,
-commit messages, UI text or documents, unless I ask.
+This applies to:
+
+- **Chat:** replies, reports and questions to me.
+- **Documents that a person reads or follows** (READMEs, guides, how-tos), "Step n."
+  labels included: new and changed text only, no rewrite of the rest.
+- **Instruction files for Claude** (`CLAUDE.md`, rules, skills), in a compact form: one
+  word for one meaning and conditions first, but fragments are fine.
+
+It does not apply to code, commit messages or UI text, unless I ask. Code comments have
+their own rule in "Editing and design".
 
 ## Memory and docs
 
