@@ -169,6 +169,33 @@ read:
 - **Name the principle in the Work direction** when it shaped the design
   (a new contract so the player doesn't depend on the disk cache).
 
+## Writing style
+
+Write all prose to me in the style of ASD-STE100 (Simplified Technical English):
+
+- Give the answer first. Leave out what I do not need to understand or act on it.
+- Use short sentences: 20 words maximum for instructions, 25 for other text.
+- When you explain a cause or a trade-off, keep the "because" in the same sentence,
+  even if it exceeds 25 words.
+- Give one instruction in each sentence. Start it with the verb.
+- Put a condition before its instruction: "If the test fails, read the log."
+- Use the active voice and simple tenses.
+- Use common words. Use one word for one meaning, and do not change terms for variety.
+- Do not use idioms, slang or phrasal verbs that have a simpler verb.
+- Do not put more than three nouns together.
+- Keep articles and connecting words ("the", "that"). Do not write in fragments.
+- Write one topic in each paragraph, six sentences maximum.
+- Use a numbered list for steps that have an order.
+- Give a warning before the step that it applies to.
+- Chat replies in English. Plain words; no hype. Name what you mean: not
+  "the 4 events" or "item 4" from an earlier reply but what they are, in
+  the words I see on screen.
+
+Keep technical names, code, commands, quotes and error messages exactly as they are.
+Accuracy comes first: if a rule makes the meaning less clear, break the rule.
+This applies to chat replies, reports and questions to me. It does not apply to code,
+commit messages, UI text or documents, unless I ask.
+
 ## Memory and docs
 
 - **Where knowledge goes:** `CLAUDE.md` holds what every session needs (the
@@ -181,9 +208,6 @@ read:
   yet"), "since" or "changed from" notes, decision logs or plans; a part
   that drifts is rewritten as current fact, and git is the record. A rule
   may keep its *why* in a clause, so nobody re-litigates it.
-- Chat replies in English. Plain words; no hype. Name what you mean: not
-  "the 4 events" or "item 4" from an earlier reply but what they are, in
-  the words I see on screen.
 
 ## Secrets
 
