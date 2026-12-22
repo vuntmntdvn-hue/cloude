@@ -18,6 +18,7 @@ cd ~/claude-portable
 |---|---|---|
 | `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → ask → propose → discuss → "do it" → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
 | `global/rules/flutter-app.md` | `~/.claude/rules/flutter-app.md` (link) · Windows: copy | Flutter app and backend habits (phone builds, `dart analyze`, localization, layering, UI and Figma, API contracts). Loads in any project once a Dart, pubspec, ARB or OpenAPI file is read. |
+| `global/rules/app-screens.md` | `~/.claude/rules/app-screens.md` (link) · Windows: copy | Rules for any app's screens (what is behind a screen, the states of each area and action, failures built in layers, the real-world checklist). Loads in any project once a Dart, TSX, JSX, Vue, Svelte, Swift or Kotlin file is read. |
 | `skills/low-priority-build/` | `~/.claude/skills/low-priority-build/` | A skill that runs long builds at low priority with capped Gradle workers, so the machine stays usable. `CLAUDE.md` refers to it. |
 | `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
 | `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. `CLAUDE.md` refers to it. |
@@ -91,16 +92,17 @@ mkdir -p ~/.claude/skills ~/.claude/rules
 # ask whether to replace it or merge them. Never overwrite it silently.
 [ -e ~/.claude/CLAUDE.md ] || ln -s "$PWD/global/CLAUDE.md" ~/.claude/CLAUDE.md
 ln -sf "$PWD/global/rules/flutter-app.md" ~/.claude/rules/flutter-app.md
+ln -sf "$PWD/global/rules/app-screens.md" ~/.claude/rules/app-screens.md
 cp -r skills/commit skills/low-priority-build skills/side-sessions ~/.claude/skills/
 chmod +x ~/.claude/skills/low-priority-build/lowprio-build.sh
 ```
 
 The links mean a `git pull` here updates the instructions on this machine.
 On Windows, Git Bash's `ln -s` makes a copy instead (real links there need
-Developer Mode), so copy both files again after each pull:
+Developer Mode), so copy these files again after each pull:
 
 ```bash
-cp global/CLAUDE.md ~/.claude/CLAUDE.md && cp global/rules/flutter-app.md ~/.claude/rules/
+cp global/CLAUDE.md ~/.claude/CLAUDE.md && cp global/rules/flutter-app.md global/rules/app-screens.md ~/.claude/rules/
 ```
 
 `kill-builds`: on Linux and macOS, link it, so a `git pull` here updates it.
