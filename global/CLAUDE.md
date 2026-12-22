@@ -8,6 +8,9 @@ read:
 - `rules/flutter-app.md` — Flutter apps and their backends: phone builds,
   `dart analyze`, localization, naming and layering, UI and Figma, API
   contracts.
+- `rules/app-screens.md` — any app's screens: the back side of a screen,
+  the states of each area and action, failures built in layers, the
+  real-world checklist.
 
 ## The loop: probe → ask → propose → discuss → "do it" → edit → report → stop
 
