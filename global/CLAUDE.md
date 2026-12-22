@@ -183,7 +183,10 @@ Write all prose to me in the style of ASD-STE100 (Simplified Technical English):
 - Use short sentences: 20 words maximum for instructions, 25 for other text.
 - When you explain a cause or a trade-off, keep the "because" in the same sentence,
   even if it exceeds 25 words.
-- Give one instruction in each sentence. Start it with the verb.
+- Give one instruction in each sentence, and one instruction in each step. Start it
+  with the verb. Keep two actions in one step only if they occur at the same time, or
+  if the second immediately follows the first. A step can also have a sentence that
+  gives its reason, limit or result.
 - Put a condition before its instruction: "If the test fails, read the log."
 - Use the active voice and simple tenses.
 - Use common words. Use one word for one meaning, and do not change terms for variety.
