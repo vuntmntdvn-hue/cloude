@@ -26,6 +26,13 @@ load once a Dart, pubspec, ARB or OpenAPI file is read.
 
 - **User-facing text is localized in the same change** — every locale file.
   Hard-coded copy is unfinished work.
+- **A text is right when it is written**, not repaired by a later pass.
+  The source line says the plain fact (no figure of speech a translator
+  would carry over word for word), is a plural where it counts things,
+  and has a note: where it shows, and an example value for each blank. A
+  translation is made by meaning from that note, with the app's terms
+  from one table, and is read again with its blanks filled. The project's
+  texts rule holds the terms and the checks.
 - **Shared widgets get generic names** matching their scope; when a second
   consumer appears, rename the class *and* the file.
 - **Name contracts generically, implementations after their source**

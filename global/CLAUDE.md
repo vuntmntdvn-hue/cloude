@@ -120,9 +120,10 @@ read:
 
 - **Pick each subagent's model yourself**, passed as `model` and named with
   a one-line reason. Code audits (bugs, edge cases, perf) → sonnet at
-  xhigh effort; audits of text or transcripts, gap analysis, translation
-  and probing a live API → haiku; verify their high-severity findings
-  yourself.
+  xhigh effort; audits of text or transcripts, gap analysis and probing
+  a live API → haiku; an app's texts and their translations → sonnet,
+  with the project's texts rule as its brief (haiku translates word for
+  word); verify their high-severity findings yourself.
 - **Long implementation: ask me first, main session or a cheaper model.**
   For a change likely to take 20 or more steps (several files, with tests
   to run), the proposal's Else asks it as a **QUESTION**, with your pick. If
