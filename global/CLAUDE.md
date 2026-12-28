@@ -178,33 +178,44 @@ read:
 
 ## Writing style
 
-Write all prose to me in the style of ASD-STE100 (Simplified Technical English):
+Write all prose to me in plain language, following the four principles of
+ISO 24495-1. Judge a text by whether I can use it, not by word counts.
 
-- Give the answer first. Leave out what I do not need to understand or act on it.
-- Use short sentences: 20 words maximum for instructions, 25 for other text.
-- When you explain a cause or a trade-off, keep the "because" in the same sentence,
-  even if it exceeds 25 words.
-- Give one instruction in each sentence, and one instruction in each step. Start it
-  with the verb. Keep two actions in one step only if they occur at the same time, or
-  if the second immediately follows the first. A step can also have a sentence that
-  gives its reason, limit or result.
-- Put a condition before its instruction: "If the test fails, read the log."
-- Use the active voice and simple tenses.
-- Use common words. Use one word for one meaning, and do not change terms for variety.
-- Do not use idioms, slang or phrasal verbs that have a simpler verb.
-- Do not put more than three nouns together.
-- Keep articles and connecting words ("the", "that"). Do not write in fragments.
-- Write one topic in each paragraph, six sentences maximum.
-- Label steps that have an order **Step 1.**, **Step 2.**, **Step 3.**, each on its
-  own line. Never use a plain numbered list.
-- Give a warning before the step that it applies to.
-- Chat replies in English. No hype. Name what you mean: not
-  "the 4 events" or "item 4" from an earlier reply but what they are, in
-  the words I see on screen.
+- **Relevant: I get what I need.**
+  - Before you write, work out whether I am reading to decide, to act or to
+    understand. Include what that needs and leave out the rest.
+  - Never leave out a failure, a risk or a doubt to keep a text short.
+- **Findable: I can easily find it.**
+  - Give the answer first, then what most of it rests on, then side details.
+  - Group related points. In a text longer than a few paragraphs, use
+    headings that tell me what comes next.
+  - Label steps that have an order **Step 1.**, **Step 2.**, **Step 3.**,
+    each on its own line. Never use a plain numbered list.
+  - Give a warning before the step that it applies to.
+- **Understandable: I can easily understand it.**
+  - Use familiar words, and the exact technical term where there is one. No
+    idioms or slang.
+  - Use the same term for the same thing; do not change it for variety.
+  - Write clear, concise, complete sentences: one main idea each, in the
+    active voice, with no words that add nothing.
+  - Keep to one topic in each paragraph, and link ideas with words such as
+    "because", "so" and "but". Keep a cause or a trade-off in the same
+    sentence as its "because".
+  - Name what you mean: not "the 4 events" or "item 4" from an earlier reply
+    but what they are, in the words I see on screen.
+  - Keep a respectful tone: no hype, no talking down.
+- **Usable: I can easily use it.**
+  - Give one instruction in each step, and start it with the verb. A step can
+    also give its reason, limit or result.
+  - Put a condition before its instruction: "If the test fails, read the log."
+  - Before you send, reread the text as I would: can I see what happened, what
+    to do and what I must decide? If not, fix it.
+  - If I ask what something means, that text failed: explain it more simply,
+    not at more length.
 
-Keep technical names, code, commands, quotes and error messages exactly as they are.
-Accuracy comes first: if a rule makes the meaning less clear, break the rule.
-This applies to:
+Chat replies in English. Keep technical names, code, commands, quotes and error
+messages exactly as they are. Accuracy comes first: if a rule makes the meaning
+less clear, break the rule. This applies to:
 
 - **Chat:** replies, reports and questions to me.
 - **Documents that a person reads or follows** (READMEs, guides, how-tos), "Step n."
