@@ -16,7 +16,7 @@ cd ~/claude-portable
 
 | File | Goes to | What it is |
 |---|---|---|
-| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → ask → propose → discuss → "do it" → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
+| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → discuss → permission → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
 | `global/rules/flutter-app.md` | `~/.claude/rules/flutter-app.md` (link) · Windows: copy | Flutter app and backend habits (phone builds, `dart analyze`, localization, layering, UI and Figma, API contracts). Loads in any project once a Dart, pubspec, ARB or OpenAPI file is read. |
 | `global/rules/app-screens.md` | `~/.claude/rules/app-screens.md` (link) · Windows: copy | Rules for any app's screens (what is behind a screen, the states of each area and action, failures built in layers, the real-world checklist). Loads in any project once a Dart, TSX, JSX, Vue, Svelte, Swift or Kotlin file is read. |
 | `skills/low-priority-build/` | `~/.claude/skills/low-priority-build/` | A skill that runs long builds at low priority with capped Gradle workers, so the machine stays usable. `CLAUDE.md` refers to it. |
@@ -49,7 +49,7 @@ Both are `PreToolUse` hooks: they see a tool call before it runs.
 
 The other key is a preference, `effortLevel: "high"`. Ask the user whether
 they want it on this machine. The kit sets no output style: the default one
-keeps replies plain, as `CLAUDE.md` asks.
+keeps replies short, as `CLAUDE.md` asks.
 
 ### kill-builds
 
@@ -168,9 +168,8 @@ and one `"matcher": "PowerShell"` entry.
   language server and MCP server `spare`, and ends with
   `dry run: killed nothing` (or `nothing to kill`).
 - **CLAUDE.md.** In a new session, ask Claude to change some code. It should
-  read the code first, ask only what would change its plan, answer with a
-  proposal in the per-problem blocks `CLAUDE.md` lists, and wait for "do it"
-  before editing. `ls -l ~/.claude/CLAUDE.md` shows the link
+  read the code first, propose what to do with its own suggestions, and wait
+  for "do it" before editing. `ls -l ~/.claude/CLAUDE.md` shows the link
   into this folder (Windows: a plain file).
 - **Commit.** In a new session with something changed, say "commit". It
   should load the `commit` skill and commit only that session's paths.
