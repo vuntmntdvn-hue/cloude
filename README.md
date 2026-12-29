@@ -16,12 +16,15 @@ cd ~/claude-portable
 
 | File | Goes to | What it is |
 |---|---|---|
-| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → discuss → permission → edit → report; no unasked commits or builds; tests; subagents; SOLID and clean code; memory and docs). |
+| `global/CLAUDE.md` | `~/.claude/CLAUDE.md` (link) · Windows: copy | Global instructions: how the user works (probe → discuss → permission → edit → report; no unasked commits or builds; tests; subagents; scope of edits; memory and secrets). It loads in every session, so it stays short; details sit in the rules and skills below. |
+| `global/rules/code.md` | `~/.claude/rules/code.md` (link) · Windows: copy | Rules for any code (SOLID and clean code, reuse, comments, hot paths, which tests to write, test runs on a device). Loads in any project once a source file is read. |
+| `global/rules/docs.md` | `~/.claude/rules/docs.md` (link) · Windows: copy | What goes in a `CLAUDE.md` or a rule file, and docs that state current facts only. Loads in any project once a Markdown file is read. |
 | `global/rules/flutter-app.md` | `~/.claude/rules/flutter-app.md` (link) · Windows: copy | Flutter app and backend habits (phone builds, `dart analyze`, localization, layering, UI and Figma, API contracts). Loads in any project once a Dart, pubspec, ARB or OpenAPI file is read. |
 | `global/rules/app-screens.md` | `~/.claude/rules/app-screens.md` (link) · Windows: copy | Rules for any app's screens (what is behind a screen, the states of each area and action, failures built in layers, the real-world checklist). Loads in any project once a Dart, TSX, JSX, Vue, Svelte, Swift or Kotlin file is read. |
 | `skills/low-priority-build/` | `~/.claude/skills/low-priority-build/` | A skill that runs long builds at low priority with capped Gradle workers, so the machine stays usable. `CLAUDE.md` refers to it. |
 | `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
-| `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. `CLAUDE.md` refers to it. |
+| `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. |
+| `skills/subagents/` | `~/.claude/skills/subagents/` | A skill for picking each subagent's model and brief, and for when work goes to a subagent. `CLAUDE.md` refers to it. |
 | `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus one preference (below). |
 | `bin/kill-builds.sh` | `~/.local/bin/kill-builds` (link) · Windows: `~/bin/kill-builds` (copy) | Stops every Java, Gradle, Kotlin-daemon and Dart process of the user, to free the machine or clear a stuck build (below). |
 | — | pub's global bin | **build_ntd**, the user's own Flutter build CLI. Not in this repo; installed from its own (step 6). |
@@ -91,9 +94,11 @@ mkdir -p ~/.claude/skills ~/.claude/rules
 # copy from an older install, or the user's own), show the user both and
 # ask whether to replace it or merge them. Never overwrite it silently.
 [ -e ~/.claude/CLAUDE.md ] || ln -s "$PWD/global/CLAUDE.md" ~/.claude/CLAUDE.md
+ln -sf "$PWD/global/rules/code.md" ~/.claude/rules/code.md
+ln -sf "$PWD/global/rules/docs.md" ~/.claude/rules/docs.md
 ln -sf "$PWD/global/rules/flutter-app.md" ~/.claude/rules/flutter-app.md
 ln -sf "$PWD/global/rules/app-screens.md" ~/.claude/rules/app-screens.md
-cp -r skills/commit skills/low-priority-build skills/side-sessions ~/.claude/skills/
+cp -r skills/commit skills/low-priority-build skills/side-sessions skills/subagents ~/.claude/skills/
 chmod +x ~/.claude/skills/low-priority-build/lowprio-build.sh
 ```
 
@@ -102,7 +107,7 @@ On Windows, Git Bash's `ln -s` makes a copy instead (real links there need
 Developer Mode), so copy these files again after each pull:
 
 ```bash
-cp global/CLAUDE.md ~/.claude/CLAUDE.md && cp global/rules/flutter-app.md global/rules/app-screens.md ~/.claude/rules/
+cp global/CLAUDE.md ~/.claude/CLAUDE.md && cp global/rules/*.md ~/.claude/rules/
 ```
 
 `kill-builds`: on Linux and macOS, link it, so a `git pull` here updates it.
