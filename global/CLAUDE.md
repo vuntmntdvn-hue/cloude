@@ -186,10 +186,12 @@ ISO 24495-1. Judge a text by whether I can use it, not by word counts.
     understand. Include what that needs and leave out the rest.
   - Never leave out a failure, a risk or a doubt to keep a text short.
 - **Findable: I can easily find it.**
-  - Start any reply longer than a short paragraph with **In short:** one to
-    three sentences that answer me fully, so I can stop reading there.
-  - After it, add only what I need to decide or act, or what I asked for.
-    Leave out background and extra examples; I will ask if I want more.
+  - Start any reply, or document that a person reads, longer than a short
+    paragraph with **In short:** one to three sentences that give the reader
+    the full answer or main point, so they can stop reading there.
+  - After it, add only what the reader needs to decide or act, or what I
+    asked for. Leave out background and extra examples; I will ask if I
+    want more.
   - Group related points. In a text longer than a few paragraphs, use
     headings that tell me what comes next.
   - Label steps that have an order **Step 1.**, **Step 2.**, **Step 3.**,
