@@ -14,10 +14,9 @@ load once a Dart, pubspec, ARB or OpenAPI file is read.
 
 ## Builds and analysis
 
-- **"Build it so I can see it" means implement it and make it reachable on
-  my phone** (a Dev tools / debug-menu entry for anything hard to reach),
-  not run the app for me. I preview UI and motion on the device myself; tell
-  me what to look at and which constants to tune.
+- **Make what you implement reachable on my phone** (a Dev tools /
+  debug-menu entry for anything hard to reach). I preview UI and motion on
+  the device myself; tell me what to look at and which constants to tune.
 - **Verify with the analyzer in the terminal** (`dart analyze`) plus a
   careful read of the diff. Don't use an MCP analyze tool (it hangs); skip it
   if it doesn't finish in reasonable time. Format only the files you edited.

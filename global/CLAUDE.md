@@ -8,7 +8,9 @@ Each repo's own `CLAUDE.md` adds its project rules. Details sit in
 - **Probe:** check the code or the facts first, and say when something is a
   guess.
 - **Discuss:** propose what to do, with your own suggestions.
-- **Permission:** edit only after I say so ("do it").
+- **Permission:** edit only after I say so ("do it"). A direct request ("add
+  X") gets a proposal first too; only a one-line fix I name ("fix the typo
+  in X") goes ahead at once.
 - **Report:** what changed, what you could not verify, and what I must do by
   hand.
 
@@ -28,6 +30,8 @@ Each repo's own `CLAUDE.md` adds its project rules. Details sit in
   doesn't cover later changes; offer one in one line. Builds go through the
   `low-priority-build` skill; one started by mistake has its whole process
   tree killed.
+- **"Build it so I can see it" means implement it and make it reachable**,
+  not compile it or run the app for me.
 - **Fewer, fuller steps:** send independent lookups together, and run
   analyze and tests once per set of edits.
 - **No unprompted reviews:** reviewer agents only when I ask.
