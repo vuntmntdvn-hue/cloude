@@ -25,7 +25,7 @@ cd ~/claude-portable
 | `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
 | `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. |
 | `skills/subagents/` | `~/.claude/skills/subagents/` | A skill for picking each subagent's model and brief, and for when work goes to a subagent. `CLAUDE.md` refers to it. |
-| `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus one preference (below). |
+| `settings.hooks.json` | merged into `~/.claude/settings.json` | One hook, plus one preference (below). |
 | `bin/kill-builds.sh` | `~/.local/bin/kill-builds` (link) · Windows: `~/bin/kill-builds` (copy) | Stops every Java, Gradle, Kotlin-daemon and Dart process of the user, to free the machine or clear a stuck build (below). |
 | — | pub's global bin | **build_ntd**, the user's own Flutter build CLI. Not in this repo; installed from its own (step 6). |
 | `.claude-plugin/marketplace.json`, `mods/` | installed as plugins, read from this folder (step 7) | Mods: plugins that change Claude Code's own interface. **where** is one panel with the session's folder, branch and uncommitted files, its context, and what Claude and its subagents are doing. |
@@ -33,22 +33,20 @@ cd ~/claude-portable
 `~` is the user's home folder: `C:\Users\<name>` on Windows (Git Bash shows it
 as `/c/Users/<name>`), `/home/<name>` on Linux.
 
-### The hooks
+### The hook
 
-Both are `PreToolUse` hooks: they see a tool call before it runs.
+It is a `PreToolUse` hook: it sees a tool call before it runs.
 
-- **On the `Agent` tool:** before any subagent starts, it turns the call into
-  a permission prompt that reads *"Subagent Explore on model: haiku |
-  <description>"*, or *"model: NOT SET (agent default / inherited)"*. The
-  user approves or denies it. It backs up the `CLAUDE.md` rule to pick each
-  subagent's model and name it: the user sees the pick before the subagent
-  runs. Nothing is blocked outright (`"ask"`, not `"deny"`).
 - **On the `PowerShell` tool (Windows):** it refuses `git push` and a
   `git commit` with `-m` / `--message`, telling Claude to run them with the
   Bash tool (Git Bash) instead — Windows PowerShell 5.1 splits a message at
   the quotes inside it, and its push may have no GitHub sign-in. Everything
   else goes through untouched, `git commit -F <file>` included. On Linux and
   macOS there is no `PowerShell` tool, so it never runs.
+
+No hook asks before a subagent, a commit, a push or a build: the user often
+approves them in a message and is away from the desk. The rules in
+`CLAUDE.md` and the skills cover them.
 
 The other key is a preference, `effortLevel: "high"`. Ask the user whether
 they want it on this machine. The kit sets no output style: the default one
@@ -72,7 +70,8 @@ or Kotlin daemon. It prints each one before acting.
 ## 1. Install the prerequisites
 
 - **Claude Code**, signed in.
-- **`jq`**: the hook runs it. Without it, every subagent call errors.
+- **`jq`**: step 3 and the hook run it. Without it, the hook errors on every
+  PowerShell call.
   - Windows: `winget install jqlang.jq` (open a new shell afterwards).
   - Debian / Ubuntu: `sudo apt install jq` · Fedora: `sudo dnf install jq` ·
     Arch: `sudo pacman -S jq` · macOS: `brew install jq`.
@@ -145,9 +144,10 @@ jq -s '.[0] as $a | .[1] as $b
 
 If the user doesn't want `effortLevel`, delete that key from `settings.json`
 afterwards. A merge of an older kit left `outputStyle: "Explanatory"`
-behind: delete it too, unless the user wants it. If the merge was run twice, the hooks appear
-twice. Check that `.hooks.PreToolUse` holds one `"matcher": "Agent"` entry
-and one `"matcher": "PowerShell"` entry.
+behind: delete it too, unless the user wants it. If the merge was run twice, the hook appears
+twice. Check that `.hooks.PreToolUse` holds one `"matcher": "PowerShell"`
+entry. An `"Agent"` or `"Bash|PowerShell"` entry whose command prints
+`permissionDecision:"ask"` is from an older kit: delete it.
 
 ## 4. Check each piece
 
@@ -159,9 +159,6 @@ and one `"matcher": "PowerShell"` entry.
   On Linux, to see the priority took:
   `... -- sh -c 'nice; ionice -p $$'` should print `10` and
   `best-effort: prio 7` (the second only when `ionice` exists).
-- **Agent hook.** In a new Claude Code session, ask for anything that spawns
-  a subagent. A permission prompt naming the subagent and its model must
-  appear. If the call errors instead, `jq` isn't on the PATH.
 - **PowerShell hook (Windows).** Without a session, feed it a fake call — it
   prints a `deny` for a `git push`, and nothing for an allowed command:
   ```bash

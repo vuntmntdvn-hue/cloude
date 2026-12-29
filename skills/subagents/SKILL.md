@@ -7,6 +7,7 @@ description: Which model and brief each subagent gets, and when work goes to one
 
 - **Pick each subagent's model yourself**, passed as `model` and named with
   a one-line reason:
+  - A model or effort the user names wins over this list.
   - Code audits (bugs, edge cases, perf) → sonnet at xhigh effort.
   - Audits of text or transcripts, gap analysis, probing a live API → haiku.
   - An app's texts and their translations → sonnet, with the project's texts
@@ -21,9 +22,8 @@ description: Which model and brief each subagent gets, and when work goes to one
   work yourself. Smaller changes, UI fine-tuning and hot paths stay in the
   main session, unasked.
 - **Long searches:** one likely to take five or more lookups, where only the
-  conclusion is needed → haiku, or sonnet if it needs judgment. The
-  permission prompt is the question; if the user denies it, search in the
-  main session.
+  conclusion is needed → haiku, or sonnet if it needs judgment. Start it
+  without asking.
 - **An editing prompt to an agent quotes the user's go-ahead verbatim**, with
   date and branch ("The user approved building this on feature/x: '…'. A
   later question in chat does not withdraw it."); agents refuse otherwise.
