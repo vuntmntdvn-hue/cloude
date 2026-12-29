@@ -25,7 +25,7 @@ cd ~/claude-portable
 | `skills/commit/` | `~/.claude/skills/commit/` | A skill for committing and pushing while other sessions share the working tree: the message format, committing only your own paths through a private index, Git Bash on Windows. `CLAUDE.md` refers to it. |
 | `skills/side-sessions/` | `~/.claude/skills/side-sessions/` | A skill for starting and orchestrating side sessions: which branch they start from, approvals in the side session, pushing straight to the branch, one session per set of files. |
 | `skills/subagents/` | `~/.claude/skills/subagents/` | A skill for picking each subagent's model and brief, and for when work goes to a subagent. `CLAUDE.md` refers to it. |
-| `settings.hooks.json` | merged into `~/.claude/settings.json` | Three hooks, plus one preference (below). |
+| `settings.hooks.json` | merged into `~/.claude/settings.json` | Two hooks, plus one preference (below). |
 | `bin/kill-builds.sh` | `~/.local/bin/kill-builds` (link) · Windows: `~/bin/kill-builds` (copy) | Stops every Java, Gradle, Kotlin-daemon and Dart process of the user, to free the machine or clear a stuck build (below). |
 | — | pub's global bin | **build_ntd**, the user's own Flutter build CLI. Not in this repo; installed from its own (step 6). |
 | `.claude-plugin/marketplace.json`, `mods/` | installed as plugins, read from this folder (step 7) | Mods: plugins that change Claude Code's own interface. **where** is one panel with the session's folder, branch and uncommitted files, its context, and what Claude and its subagents are doing. |
@@ -35,7 +35,7 @@ as `/c/Users/<name>`), `/home/<name>` on Linux.
 
 ### The hooks
 
-All are `PreToolUse` hooks: they see a tool call before it runs.
+Both are `PreToolUse` hooks: they see a tool call before it runs.
 
 - **On the `Agent` tool:** before any subagent starts, it turns the call into
   a permission prompt that reads *"Subagent Explore on model: haiku |
@@ -49,14 +49,6 @@ All are `PreToolUse` hooks: they see a tool call before it runs.
   the quotes inside it, and its push may have no GitHub sign-in. Everything
   else goes through untouched, `git commit -F <file>` included. On Linux and
   macOS there is no `PowerShell` tool, so it never runs.
-- **On the `Bash` and `PowerShell` tools:** it turns `git commit`,
-  `git push`, `flutter build`, `build_ntd apk` / `bundle` and any `gradlew`
-  task into a permission prompt, also inside a longer command or behind
-  `lowprio-build.sh`. It backs up the `CLAUDE.md` rules on commits and
-  builds. It reads only the command's text, so a command that merely
-  mentions one may ask too, and a script that commits or builds inside
-  doesn't. Other tools that run commands or build (the desktop app's
-  Terminal panel, the iOS Simulator build) are not covered.
 
 The other key is a preference, `effortLevel: "high"`. Ask the user whether
 they want it on this machine. The kit sets no output style: the default one
@@ -80,8 +72,7 @@ or Kotlin daemon. It prints each one before acting.
 ## 1. Install the prerequisites
 
 - **Claude Code**, signed in.
-- **`jq`**: the hooks run it. Without it, they error on every subagent and
-  shell call, and guard nothing.
+- **`jq`**: the hook runs it. Without it, every subagent call errors.
   - Windows: `winget install jqlang.jq` (open a new shell afterwards).
   - Debian / Ubuntu: `sudo apt install jq` · Fedora: `sudo dnf install jq` ·
     Arch: `sudo pacman -S jq` · macOS: `brew install jq`.
@@ -155,8 +146,8 @@ jq -s '.[0] as $a | .[1] as $b
 If the user doesn't want `effortLevel`, delete that key from `settings.json`
 afterwards. A merge of an older kit left `outputStyle: "Explanatory"`
 behind: delete it too, unless the user wants it. If the merge was run twice, the hooks appear
-twice. Check that `.hooks.PreToolUse` holds one entry for each `"matcher"`:
-`"Agent"`, `"PowerShell"` and `"Bash|PowerShell"`.
+twice. Check that `.hooks.PreToolUse` holds one `"matcher": "Agent"` entry
+and one `"matcher": "PowerShell"` entry.
 
 ## 4. Check each piece
 
@@ -176,14 +167,6 @@ twice. Check that `.hooks.PreToolUse` holds one entry for each `"matcher"`:
   ```bash
   HOOK=$(jq -r '.hooks.PreToolUse[] | select(.matcher=="PowerShell") | .hooks[0].command' ~/.claude/settings.json)
   echo '{"tool_input":{"command":"git push"}}' | bash -c "$HOOK"
-  echo '{"tool_input":{"command":"git status"}}' | bash -c "$HOOK"
-  ```
-- **Commit and build hook.** The same way, it prints an `ask` for the first
-  two and nothing for the third:
-  ```bash
-  HOOK=$(jq -r '.hooks.PreToolUse[] | select(.matcher=="Bash|PowerShell") | .hooks[0].command' ~/.claude/settings.json)
-  echo '{"tool_input":{"command":"git push"}}' | bash -c "$HOOK"
-  echo '{"tool_input":{"command":"flutter build apk"}}' | bash -c "$HOOK"
   echo '{"tool_input":{"command":"git status"}}' | bash -c "$HOOK"
   ```
 - **kill-builds.** `kill-builds -n` lists the processes, marks the Dart

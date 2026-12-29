@@ -20,16 +20,6 @@
             "statusMessage": "Checking git command shell"
           }
         ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq -c '(.tool_input.command // \"\") as $c | \"(^|[\\\\s;&|(/`$\\\\\\\\]|-l?c\\\\s+[\\\"\\\\x27])\" as $start | (if ($c | test($start + \"git(\\\\.exe)?(\\\\s+(-[cC]\\\\s+(\\\"[^\\\"]*\\\"|\\\\x27[^\\\\x27]*\\\\x27|\\\\S+)|-\\\\S+))*\\\\s+(commit|push)(?![\\\\w-])\")) then \"This commits or pushes. Allow it only if you asked for it.\" elif ($c | test($start + \"(flutter(\\\\.bat)?\\\\s+build(?![\\\\w-])|build_ntd(\\\\.bat)?\\\\s+(apk|appbundle|bundle)(?![\\\\w-])|gradlew(\\\\.bat)?\\\\s+(?!--(stop|version|status|help)|[;&|<>)#]|2>)\\\\S)\")) then \"This starts a build. Allow it only if you asked for it in your last message.\" else empty end) as $why | {hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"ask\",permissionDecisionReason:$why}}'",
-            "statusMessage": "Checking for a commit, push or build"
-          }
-        ]
       }
     ]
   },
